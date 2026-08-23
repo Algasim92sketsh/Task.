@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة تحكم المهام</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Playfair+Display:ital,wght@1,700;1,900&family=Tajawal:wght@400;700&display=swap');
+:root{
+  --bg:#12151c; --panel:#1b1f29; --metal:#242936; --amber:#ffb020; --amber2:#ff7a1a;
+  --cyan:#3ddcff; --red:#ff3b3b; --green:#2bff88; --text:#dfe6f0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  min-height:100vh; background:linear-gradient(120deg,#12151c,#1a2a4a,#2a1a3a,#0f2a2a,#12151c);
+  background-size:400% 400%; animation:bgshift 8s ease infinite;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:'Tajawal',sans-serif; color:var(--text); padding:20px;
+}
+@keyframes bgshift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.panel{
+  width:min(560px,100%); background:linear-gradient(160deg,var(--panel),#151822);
+  border-radius:22px; padding:28px 30px 34px; position:relative;
+  box-shadow:0 0 0 1px #2c3242, 0 25px 60px -20px #000, inset 0 1px 0 #ffffff10;
+}
+.rivet{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#5a6377,#1a1d26);box-shadow:0 1px 2px #000}
+.rivet.tl{top:14px;left:14px}.rivet.tr{top:14px;right:14px}.rivet.bl{bottom:14px;left:14px}.rivet.br{bottom:14px;right:14px}
+.top-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.brand{font-family:'Orbitron';font-size:13px;letter-spacing:3px;color:#7c869c}
+.lamp-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;user-select:none;outline:none}
+.lamp{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5a1a10,#2a0d09);box-shadow:inset 0 0 6px #000,0 0 0 3px #0e1015,0 0 0 4px #3a3f4c;transition:.25s;}
+.lamp.on{background:radial-gradient(circle at 35% 30%,#ffe08a,var(--amber2) 60%,#a83c00);box-shadow:inset 0 0 8px #fff8,0 0 0 3px #0e1015,0 0 0 4px #3a3f4c,0 0 12px var(--amber),0 0 34px 6px #ff8a2080;animation:pulse 1.8s ease-in-out infinite;}
+@keyframes pulse{50%{filter:brightness(1.25)}}
+.lamp-label{font-size:10px;color:#7c869c;letter-spacing:2px}
+.body-wrap{position:relative}
+.content{transition:filter .35s}
+.content.off{filter:blur(5px) grayscale(.4);pointer-events:none;user-select:none;opacity:.6}
+.lock-msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;font-size:14px;color:#aeb6c6;letter-spacing:1px;padding:20px;z-index:2;}
+.body-wrap.locked .lock-msg{display:flex}
+.clock{text-align:center;font-family:'Playfair Display';font-style:italic;font-weight:900;font-size:52px;letter-spacing:1px;transform:skewX(-10deg);
+  -webkit-text-stroke:0.6px #3ddcff;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  background:linear-gradient(100deg,#3ddcff,#fff,#3ddcff);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 10px #3ddcff90) drop-shadow(0 0 24px #3ddcff50);animation:shine 4s linear infinite;margin:6px 0 2px;}
+@keyframes shine{to{background-position:200% center}}
+.date{text-align:center;color:#8b93a6;font-size:13px;margin-bottom:22px;letter-spacing:1px}
+.divider{height:1px;background:linear-gradient(90deg,transparent,#3a4155,transparent);margin:18px 0}
+.task-row{display:flex;gap:10px;margin-bottom:16px}
+#taskInput{flex:1;background:var(--metal);border:1px solid #333a4a;border-radius:10px;color:var(--text);
+  padding:12px 14px;font-family:'Tajawal';font-size:14px;outline:none;}
+#taskInput:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #3ddcff22}
+#taskColor{width:44px;height:44px;border:none;border-radius:10px;background:none;cursor:pointer;padding:2px;flex-shrink:0}
+.active-name{text-align:center;color:#aeb6c6;font-size:14px;min-height:18px;margin-bottom:4px}
+.timer-display{text-align:center;font-family:'Orbitron';font-size:46px;font-weight:700;margin:6px 0 10px;
+  color:var(--green);text-shadow:0 0 10px #2bff8890,0 0 30px #2bff8840;transition:.3s;}
+.focus-toggle{display:block;margin:0 auto 16px;background:none;border:1px solid #333a4a;color:#8b93a6;font-size:11px;padding:5px 12px;border-radius:20px;cursor:pointer}
+.focus-toggle.active{color:var(--amber);border-color:var(--amber)}
+.controls{display:flex;gap:12px;justify-content:center;margin-bottom:8px}
+.btn{width:58px;height:58px;border-radius:50%;border:1px solid #333a4a;background:radial-gradient(circle at 35% 30%,#2a3040,var(--metal));
+  cursor:pointer;display:flex;align-items:center;justify-content:center;color:#cfd6e4;outline:none;
+  box-shadow:0 4px 10px #0006, inset 0 1px 0 #ffffff10; transition:.15s;}
+.btn:hover{transform:translateY(-2px)}
+.btn:focus-visible,.btn:active{box-shadow:0 0 0 3px currentColor,0 4px 10px #0006}
+.btn.start{color:var(--green);box-shadow:0 0 14px #2bff8850,0 4px 10px #0006}
+.icon-play{width:0;height:0;border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent currentColor;margin-inline-start:3px}
+.icon-pause{display:flex;gap:4px}
+.icon-pause span{width:5px;height:18px;background:currentColor;border-radius:1px}
+.btn.start.pressed{color:#0d1a12;background:radial-gradient(circle at 35% 30%,var(--green),#12a85a);
+  box-shadow:inset 0 3px 6px #0006,0 0 18px #2bff8890; transform:translateY(1px) scale(.96);}
+.btn.finish{color:var(--amber);font-size:20px}
+.btn.reset{color:var(--red);font-size:20px}
+.status{text-align:center;margin:10px 0 6px;font-size:12px;color:#7c869c;letter-spacing:1px;min-height:16px}
+.log-head{display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;gap:6px}
+.log-title{font-size:13px;color:#8b93a6;letter-spacing:1px}
+.stats{font-size:11px;color:var(--cyan);font-family:'Orbitron'}
+.mini-btn{background:none;border:1px solid #333a4a;color:var(--cyan);font-size:11px;padding:5px 10px;border-radius:8px;cursor:pointer;transition:.2s}
+.mini-btn:hover{box-shadow:0 0 10px currentColor}
+.mini-btn.danger{border-color:#4a2226;color:var(--red)}
+.log-list{list-style:none;margin-top:10px;max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.log-item{display:flex;justify-content:space-between;align-items:center;background:var(--metal);
+  border:1px solid #333a4a;border-radius:10px;padding:9px 12px;font-size:13px;}
+.log-item .dur{font-family:'Orbitron';color:var(--cyan);margin-inline-start:10px}
+.log-item .del{background:none;border:1px solid #3a3f4c;border-radius:50%;width:26px;height:26px;color:#7c869c;cursor:pointer;font-size:13px;transition:.2s}
+.log-item .del:hover{color:var(--red);border-color:var(--red);box-shadow:0 0 10px #ff3b3b80;text-shadow:0 0 6px #ff3b3b}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px}
+.empty{text-align:center;color:#5c6376;font-size:12px;padding:10px}
+.app-title{font-family:'Playfair Display';font-style:italic;font-weight:900;letter-spacing:1px;-webkit-text-stroke:0.6px var(--amber);
+  background:linear-gradient(100deg,var(--amber),#fff6da,var(--amber));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 10px #ffb02090) drop-shadow(0 0 24px #ffb02050);animation:shine 4s linear infinite;margin-bottom:16px;text-align:center;font-size:28px}
+.footer{margin-top:16px;text-align:center;font-size:11px;color:#7c869c;letter-spacing:.5px;line-height:1.8}
+body.focus-mode .date,body.focus-mode .divider,body.focus-mode .clock,body.focus-mode .log-head,body.focus-mode .log-list,body.focus-mode .task-row,body.focus-mode .footer,body.focus-mode .app-title,body.focus-mode .top-row{display:none}
+@media (max-width:480px){.panel{padding:20px 16px 26px}.clock{font-size:38px;letter-spacing:2px}.timer-display{font-size:34px}.btn{width:50px;height:50px}.log-item{font-size:12px}}
+@media (min-width:900px){.panel{width:620px}.clock{font-size:58px}}
+</style>
+</head>
+<body>
+<h1 class="app-title">TASK TIME COUNTER</h1>
+<div class="panel">
+  <div class="rivet tl"></div><div class="rivet tr"></div><div class="rivet bl"></div><div class="rivet br"></div>
+  <div class="top-row">
+    <span class="brand">CONTROL PANEL</span>
+    <div class="lamp-wrap" id="lampWrap"><div class="lamp" id="lamp"></div><span class="lamp-label">POWER</span></div>
+  </div>
+  <div class="body-wrap locked" id="bodyWrap">
+    <div class="lock-msg">النظام متوقف — اضغط اللمبة بالأعلى للتشغيل</div>
+    <div class="content off" id="content">
+      <div class="clock" id="clock">00:00:00</div>
+      <div class="date" id="dateLine">--</div>
+      <div class="divider"></div>
+      <div class="task-row"><input id="taskInput" type="text" placeholder="اسم المهمة..."><input id="taskColor" type="color" value="#3ddcff"></div>
+      <div class="active-name" id="activeName">لا توجد مهمة نشطة</div>
+      <div class="timer-display" id="timerDisplay">00:00:00</div>
+      <button class="focus-toggle" id="focusBtn">🎯 وضع التركيز</button>
+      <div class="controls">
+        <button class="btn start" id="startBtn" title="ابدأ/إيقاف"><span class="icon-play" id="startIcon"></span></button>
+        <button class="btn finish" id="finishBtn" title="إنهاء المهمة">✔</button>
+        <button class="btn reset" id="resetBtn" title="إلغاء">↻</button>
+      </div>
+      <div class="status" id="statusLine">جاهز للبدء (Enter للبدء / Esc للإلغاء)</div>
+      <div class="log-head">
+        <span class="log-title">سجل المهام</span>
+        <span class="stats" id="stats">0 مهمة — 00:00:00</span>
+        <button class="mini-btn" id="reportBtn">📋 تقرير اليوم</button>
+        <button class="mini-btn" id="exportBtn">⭳ تصدير</button>
+        <button class="mini-btn danger" id="clearAll">حذف الكل</button>
+      </div>
+      <ul class="log-list" id="logList"></ul>
+    </div>
+  </div>
+</div>
+<div class="footer">المطور: أبوالقاسم معتصم الخير</div>
+<script>
+const clockEl=document.getElementById('clock'), dateEl=document.getElementById('dateLine');
+const days=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+function tickClock(){const n=new Date(); const p=x=>String(x).padStart(2,'0'); const h24=n.getHours(), h12=h24%12===0?12:h24%12, per=h24>=12?'M':'A';
+  clockEl.textContent=`${p(h12)}:${p(n.getMinutes())}:${p(n.getSeconds())} ${per}`;
+  dateEl.textContent=`${days[n.getDay()]} — ${p(n.getDate())}/${p(n.getMonth()+1)}/${n.getFullYear()}`;}
+tickClock(); setInterval(tickClock,1000);
+function beep(f){try{const c=new(window.AudioContext||webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=f;g.gain.value=.05;o.start();o.stop(c.currentTime+.12);}catch(e){}}
+const lamp=document.getElementById('lamp'), content=document.getElementById('content'), bodyWrap=document.getElementById('bodyWrap');
+document.getElementById('lampWrap').onclick=()=>{
+  const on=lamp.classList.toggle('on'); beep(on?880:300);
+  content.classList.toggle('off',!on); bodyWrap.classList.toggle('locked',!on);
+  if(!on && running) pauseTimer('تم إيقاف النظام مؤقتًا');
+};
+let elapsed=0, timerId=null, currentTask='', running=false, currentColor='#3ddcff';
+const disp=document.getElementById('timerDisplay'), status=document.getElementById('statusLine');
+const activeName=document.getElementById('activeName'), input=document.getElementById('taskInput'), colorInput=document.getElementById('taskColor');
+const logList=document.getElementById('logList'), startBtn=document.getElementById('startBtn'), startIcon=document.getElementById('startIcon');
+const statsEl=document.getElementById('stats'), focusBtn=document.getElementById('focusBtn');
+let history=JSON.parse(localStorage.getItem('taskHistory')||'[]');
+function fmt(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;}
+function render(){ disp.textContent=fmt(elapsed); }
+function pauseTimer(msg){clearInterval(timerId); timerId=null; running=false;
+  startBtn.classList.remove('pressed'); startIcon.className='icon-play'; startIcon.innerHTML='';
+  status.textContent=msg;}
+function renderLog(){
+  logList.innerHTML='';
+  if(history.length===0){logList.innerHTML='<div class="empty">لا توجد مهام منتهية بعد</div>';}
+  else history.forEach((h,i)=>{
+    const li=document.createElement('li'); li.className='log-item';
+    li.innerHTML=`<span><span class="dot" style="background:${h.color||'#3ddcff'}"></span>${h.name}<br><small style="color:#7c869c">${h.when}</small></span><span><span class="dur">${fmt(h.dur)}</span><button class="del" data-i="${i}">✕</button></span>`;
+    logList.appendChild(li);
+  });
+  const total=history.reduce((a,h)=>a+h.dur,0);
+  statsEl.textContent=`${history.length} مهمة — ${fmt(total)}`;
+  localStorage.setItem('taskHistory',JSON.stringify(history));
+}
+renderLog(); render();
+focusBtn.onclick=()=>{document.body.classList.toggle('focus-mode'); focusBtn.classList.toggle('active');};
+startBtn.onclick=()=>{
+  if(!running){
+    if(!currentTask){currentTask=input.value.trim()||'مهمة بدون اسم'; currentColor=colorInput.value;}
+    activeName.textContent=`جارٍ تنفيذ: ${currentTask}`;
+    running=true; startBtn.classList.add('pressed'); startIcon.className='icon-pause';
+    startIcon.innerHTML='<span></span><span></span>'; beep(700);
+    status.textContent='العداد يعمل...';
+    timerId=setInterval(()=>{elapsed++; render(); if(elapsed%1500===0){beep(900); status.textContent='⏰ حان وقت استراحة قصيرة!';}},1000);
+  } else { beep(400); pauseTimer('تم الإيقاف المؤقت — اضغط ▶ للاستئناف'); }
+};
+document.getElementById('finishBtn').onclick=()=>{
+  if(!currentTask){status.textContent='لا توجد مهمة نشطة';return;}
+  clearInterval(timerId); timerId=null; running=false; beep(1000);
+  startBtn.classList.remove('pressed'); startIcon.className='icon-play'; startIcon.innerHTML='';
+  const n=new Date(), p=x=>String(x).padStart(2,'0'), h24=n.getHours(), h12=h24%12===0?12:h24%12, per=h24>=12?'M':'A';
+  const when=`${p(n.getDate())}/${p(n.getMonth()+1)}/${n.getFullYear()} - ${p(h12)}:${p(n.getMinutes())} ${per}`;
+  history.unshift({name:currentTask,dur:elapsed,when,color:currentColor}); renderLog();
+  status.textContent='تم حفظ المهمة في السجل ✔'; activeName.textContent='لا توجد مهمة نشطة';
+  elapsed=0; currentTask=''; render(); input.value=''; document.body.classList.remove('focus-mode'); focusBtn.classList.remove('active');
+};
+document.getElementById('resetBtn').onclick=()=>{
+  clearInterval(timerId); timerId=null; running=false; currentTask='';
+  startBtn.classList.remove('pressed'); startIcon.className='icon-play'; startIcon.innerHTML='';
+  elapsed=0; render(); activeName.textContent='لا توجد مهمة نشطة'; status.textContent='تم الإلغاء';
+  document.body.classList.remove('focus-mode'); focusBtn.classList.remove('active');
+};
+logList.onclick=e=>{ if(e.target.classList.contains('del')){history.splice(+e.target.dataset.i,1); renderLog();} };
+document.getElementById('clearAll').onclick=()=>{ history=[]; renderLog(); };
+document.getElementById('exportBtn').onclick=()=>{
+  const csv='Task,Date,Duration\n'+history.map(h=>`${h.name},${h.when},${fmt(h.dur)}`).join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='tasks.csv'; a.click();
+};
+document.getElementById('reportBtn').onclick=()=>{
+  const n=new Date(), p=x=>String(x).padStart(2,'0'), todayStr=`${p(n.getDate())}/${p(n.getMonth()+1)}/${n.getFullYear()}`;
+  const todays=history.filter(h=>h.when.startsWith(todayStr));
+  const total=todays.reduce((a,h)=>a+h.dur,0);
+  const text=`تقرير اليوم (${todayStr})\n`+todays.map(h=>`- ${h.name}: ${fmt(h.dur)}`).join('\n')+`\nالإجمالي: ${fmt(total)}`;
+  navigator.clipboard.writeText(text).then(()=>status.textContent='تم نسخ تقرير اليوم 📋');
+};
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter' && document.activeElement===input) startBtn.click();
+  else if(e.key==='Escape') document.getElementById('resetBtn').click();
+});
+</script>
+</body>
+</html>
